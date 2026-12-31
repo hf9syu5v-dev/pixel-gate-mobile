@@ -135,14 +135,12 @@ test('buildSingboxImportUrl and helper commands format cleanly', () => {
   assert.match(guide.winAdbInstall, /adb install -r pixel-gate-mobile-debug\.apk/);
 });
 
-test('Android APK CI files exist and avoid invalid secrets expression inside if:', () => {
+test('Android APK CI files satisfy repo contracts and avoid missing-lockfile / secrets traps', () => {
   const root = process.cwd();
-  const cap = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8')) as {
-    appId: string;
-    webDir: string;
-  };
+  const cap = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8')) as Record<string, unknown>;
   assert.equal(cap.appId, 'io.pixelgate.mobile');
   assert.equal(cap.webDir, 'dist');
+  assert.equal('bundledWebRuntime' in cap, false);
 
   const netCfg = fs.readFileSync(path.join(root, 'android-patches/network_security_config.xml'), 'utf8');
   assert.match(netCfg, /cleartextTrafficPermitted="true"/);
@@ -151,4 +149,18 @@ test('Android APK CI files exist and avoid invalid secrets expression inside if:
   assert.doesNotMatch(workflow, /if:\s*\$\{\{[^}]*secrets\./);
   assert.match(workflow, /assembleDebug/);
   assert.match(workflow, /apply-android-config\.mjs/);
+  assert.match(workflow, /node-version:\s*'22'/);
+  assert.match(workflow, /platforms;android-34/);
+
+  // Contract check: never enable cache: 'npm' unless an npm/yarn lockfile actually exists in repo root
+  const hasNpmCache = /^\s*cache:\s*['"]?npm['"]?/m.test(workflow);
+  const hasNpmLock =
+    fs.existsSync(path.join(root, 'package-lock.json')) ||
+    fs.existsSync(path.join(root, 'npm-shrinkwrap.json')) ||
+    fs.existsSync(path.join(root, 'yarn.lock'));
+  assert.equal(
+    hasNpmCache && !hasNpmLock,
+    false,
+    'workflow enables cache: npm without package-lock.json / yarn.lock in repo root'
+  );
 });

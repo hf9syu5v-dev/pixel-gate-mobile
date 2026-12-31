@@ -6,7 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  CI: 'true'
+  CAPACITOR_TELEMETRY: 'false'
 
 jobs:
   build-apk:
@@ -15,11 +19,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
+          # Note: No cache: 'npm' because this repo uses bun.lock (no package-lock.json).
 
       - name: Setup Java 17 (Temurin)
         uses: actions/setup-java@v4
@@ -30,14 +34,20 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install dependencies and build web bundle
+      - name: Install Android 34 SDK platform and build-tools
         run: |
-          npm install
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install dependencies, run checks, and build web bundle
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npx tsx --test src/utils/singboxIgnition.test.ts src/utils/androidRuntime.test.ts src/utils/gatewayCore.test.ts
           npm run build
 
       - name: Add Capacitor Android project and apply Pixel Gate patches
         run: |
-          npm install --no-save @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0
+          npm install --no-save --no-audit --no-fund --legacy-peer-deps @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0
           if [ ! -d "android" ]; then
             npx cap add android
           fi

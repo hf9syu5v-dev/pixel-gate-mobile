@@ -2,7 +2,6 @@
   "appId": "io.pixelgate.mobile",
   "appName": "Pixel Gate",
   "webDir": "dist",
-  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "http",
     "cleartext": true
