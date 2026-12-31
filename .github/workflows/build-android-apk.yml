@@ -17,27 +17,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
-          # Note: No cache: 'npm' because this repo uses bun.lock (no package-lock.json).
+          # No cache: 'npm' because this repo has no package-lock.json / yarn.lock.
 
       - name: Setup Java 17 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK (Node 24, no deprecated tools package)
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
-      - name: Install Android 34 SDK platform and build-tools
+      - name: Install Android 34 SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install dependencies, run checks, and build web bundle
         run: |
@@ -62,7 +65,7 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk ../pixel-gate-mobile-debug.apk
 
       - name: Upload Debug APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pixel-gate-mobile-debug
           path: pixel-gate-mobile-debug.apk
@@ -94,7 +97,7 @@ jobs:
 
       - name: Upload Release APK Artifact
         if: steps.release-build.outputs.built == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pixel-gate-mobile-release
           path: pixel-gate-mobile-release.apk

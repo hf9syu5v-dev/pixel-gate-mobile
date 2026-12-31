@@ -147,6 +147,12 @@ test('Android APK CI files satisfy repo contracts and avoid missing-lockfile / s
 
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/build-android-apk.yml'), 'utf8');
   assert.doesNotMatch(workflow, /if:\s*\$\{\{[^}]*secrets\./);
+  assert.doesNotMatch(workflow, /android-actions\/setup-android@v3/);
+  assert.match(workflow, /android-actions\/setup-android@v4/);
+  assert.match(workflow, /actions\/checkout@v7/);
+  assert.match(workflow, /actions\/setup-node@v7/);
+  assert.match(workflow, /actions\/setup-java@v6/);
+  assert.match(workflow, /actions\/upload-artifact@v7/);
   assert.match(workflow, /assembleDebug/);
   assert.match(workflow, /apply-android-config\.mjs/);
   assert.match(workflow, /node-version:\s*'22'/);
