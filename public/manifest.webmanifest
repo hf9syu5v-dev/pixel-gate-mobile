@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Pixel Gate Android 0.1",
+  "short_name": "Pixel Gate",
+  "description": "1:1 复刻 Docker 1.0.1 两段式灾备网关能力的 Android 客户端测试版。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#13121a",
+  "background_color": "#13121a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/src/assets/images/pixel_gate_icon_1798639983153.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/src/assets/images/pixel_gate_icon_1798639983153.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ]
+}

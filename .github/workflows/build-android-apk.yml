@@ -1,0 +1,91 @@
+name: Build Pixel Gate Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build web bundle
+        run: |
+          npm install
+          npm run build
+
+      - name: Add Capacitor Android project and apply Pixel Gate patches
+        run: |
+          npm install --no-save @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          node android-patches/apply-android-config.mjs
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../pixel-gate-mobile-debug.apk
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-gate-mobile-debug
+          path: pixel-gate-mobile-debug.apk
+          retention-days: 30
+
+      - name: Build Signed Release APK (if secrets configured)
+        id: release-build
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > android/app/release.keystore
+            cd android
+            ./gradlew assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file=release.keystore \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASS"
+            cp app/build/outputs/apk/release/app-release.apk ../pixel-gate-mobile-release.apk
+            rm -f app/release.keystore
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Signing secrets not configured; skipping signed Release APK (Debug APK is ready above)."
+            echo "built=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload Release APK Artifact
+        if: steps.release-build.outputs.built == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-gate-mobile-release
+          path: pixel-gate-mobile-release.apk
+          retention-days: 90

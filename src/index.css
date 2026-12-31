@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Proton VPN Android signature tokens */
+  --color-proton: #6d4aff;
+  --color-proton-hover: #5c3bf0;
+  --color-proton-soft: #efeaff;
+  --color-vpn-mint: #2cffcc;
+  --color-vpn-teal: #0e9f7e;
+}
+
+:root {
+  color-scheme: light;
+  --pg-canvas: #f5f4f9;
+  --pg-surface: #ffffff;
+  --pg-elevated: #eceaf5;
+  --pg-border: #dfdde9;
+  --pg-text: #14121f;
+  --pg-text-secondary: #534e69;
+  --pg-text-muted: #76708d;
+  --pg-accent: #6d4aff;
+  --pg-accent-hover: #5835f0;
+  --pg-accent-soft: #ede9ff;
+  --pg-accent-ink: #ffffff;
+  --pg-secure: #0e9f7e;
+  --pg-secure-soft: #e6f7f3;
+}
+
+.dark {
+  color-scheme: dark;
+  --pg-canvas: #13121a;
+  --pg-surface: #1c1b24;
+  --pg-elevated: #252331;
+  --pg-border: #302d40;
+  --pg-text: #f3f1fa;
+  --pg-text-secondary: #aca7c2;
+  --pg-text-muted: #7f7999;
+  --pg-accent: #7c5cff;
+  --pg-accent-hover: #6d4aff;
+  --pg-accent-soft: #262044;
+  --pg-accent-ink: #ffffff;
+  --pg-secure: #2cffcc;
+  --pg-secure-soft: #132d2b;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--pg-canvas);
+    color: var(--pg-text);
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@keyframes pg-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pg-signal-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.06);
+  }
+}
+
+.pg-spin-slow {
+  animation: pg-ring-spin 1.8s linear infinite;
+}
+
+.pg-breathe {
+  animation: pg-signal-pulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-spin-slow,
+  .pg-breathe {
+    animation: none;
+  }
+}
+
+/* Custom subtle scrollbars for dark Android panels & code viewers */
+.pg-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.pg-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pg-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--pg-text-muted) 40%, transparent);
+  border-radius: 9999px;
+}

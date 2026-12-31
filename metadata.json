@@ -1,0 +1,6 @@
+{
+  "name": "Remix Pixel Gate 群晖灾备网关工作台 安卓版",
+  "description": "面向群晖 Docker 两段式 Pixel VPN 灾备网关（mihomo/WARP + Psiphon）的日志排障、脚本生成、静态审计、端点提取验证与实机验收工具。此为安卓版，继承docker版的1.0.1",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
